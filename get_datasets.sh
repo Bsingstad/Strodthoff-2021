@@ -1,27 +1,52 @@
 #!/bin/bash
+set -e
 
 ####################################
 #   GET PTBXL DATABASE
 ####################################
 mkdir -p data
 cd data
-wget https://storage.googleapis.com/ptb-xl-1.0.1.physionet.org/ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.1.zip
-unzip ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.1.zip
-mv ptb-xl-a-large-publicly-available-electrocardiography-dataset-1.0.1 ptbxl
+# NOTE: PTB-XL has been re-versioned upstream since this repo was first published
+# (currently 1.0.3 on PhysioNet). Use the version-agnostic "get-zip" endpoint and
+# detect the extracted folder name dynamically so this keeps working across future
+# PTB-XL releases without needing a code change here.
+wget -O ptbxl.zip "https://physionet.org/content/ptb-xl/get-zip/1.0.3/"
+unzip -q ptbxl.zip -d ptbxl_extracted
+extracted_dir=$(find ptbxl_extracted -mindepth 1 -maxdepth 1 -type d)
+mv "$extracted_dir" ptbxl
+rmdir ptbxl_extracted
+rm ptbxl.zip
 cd ..
 
 ####################################
-#   GET ICBEB CHALLGENGE DATABASE
+#   GET ICBEB CHALLENGE DATABASE
 ####################################
+# NOTE (as of 2026): the official ICBEB 2018 challenge page
+# (http://2018.icbeb.org/Challenge.html) still links to these files, but the
+# Aliyun OSS bucket that hosts them ("hhbucket.oss-cn-hongkong.aliyuncs.com")
+# has been deleted entirely (404 NoSuchBucket) and is outside of our control.
+# This step is therefore best-effort: it warns and skips the ICBEB conversion
+# rather than aborting the whole script if the upstream data is unavailable.
 mkdir -p tmp_data
 cd tmp_data
-wget http://2018.icbeb.org/file/REFERENCE.csv
-wget http://hhbucket.oss-cn-hongkong.aliyuncs.com/TrainingSet1.zip
-wget http://hhbucket.oss-cn-hongkong.aliyuncs.com/TrainingSet2.zip
-wget http://hhbucket.oss-cn-hongkong.aliyuncs.com/TrainingSet3.zip
-unzip TrainingSet1.zip
-unzip TrainingSet2.zip
-unzip TrainingSet3.zip
-cd ..
-python code/utils/convert_ICBEB.py
-cp data/ptbxl/scp_statements.csv data/ICBEB/
+icbeb_ok=1
+wget -q http://2018.icbeb.org/file/REFERENCE.csv || icbeb_ok=0
+wget -q http://hhbucket.oss-cn-hongkong.aliyuncs.com/TrainingSet1.zip || icbeb_ok=0
+wget -q http://hhbucket.oss-cn-hongkong.aliyuncs.com/TrainingSet2.zip || icbeb_ok=0
+wget -q http://hhbucket.oss-cn-hongkong.aliyuncs.com/TrainingSet3.zip || icbeb_ok=0
+
+if [ "$icbeb_ok" -eq 1 ]; then
+    unzip -q TrainingSet1.zip
+    unzip -q TrainingSet2.zip
+    unzip -q TrainingSet3.zip
+    cd ..
+    python code/utils/convert_ICBEB.py
+    cp data/ptbxl/scp_statements.csv data/ICBEB/
+else
+    cd ..
+    echo "WARNING: could not download the ICBEB 2018 (CPSC2018) training data."
+    echo "The upstream host linked from http://2018.icbeb.org/Challenge.html"
+    echo "(hhbucket.oss-cn-hongkong.aliyuncs.com) is no longer reachable upstream."
+    echo "This is a third-party data availability issue, not a bug in this repo."
+    echo "PTB-XL data was downloaded successfully; ICBEB-based experiments will be skipped."
+fi

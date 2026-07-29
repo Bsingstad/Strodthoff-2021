@@ -19,8 +19,10 @@ To re-run our replication experiments, simply upload the notebook `PTB_XL_experi
 ### Data
 The dataset (PTB-XL) will be downloaded from the [original data repository](https://physionet.org/content/ptb-xl/1.0.3/)  in the 5th code cell of the `PTB_XL_experiments.ipynb` notebook.
 
+Reproducing the ICBEB/CPSC2018 experiment additionally requires the ICBEB 2018 training set. As of this writing, the upstream host linked from the [official challenge page](http://2018.icbeb.org/Challenge.html) is unreachable (the hosting bucket has been deleted), which is an upstream data-availability issue outside of our control. `get_datasets.sh` will still fetch and prepare the PTB-XL data and simply warns and skips the ICBEB step if that data is unavailable.
+
 ### Dependencies
-A [custom version of Fast AI](https://github.com/Bsingstad/fastai) was created to make the original repository compatible with Google Colab notebooks. This is taken care of in code cell 11 in `PTB_XL_experiments.ipynb`.
+Dependencies for local/offline use are listed in `requirements.txt`. The `PTB_XL_experiments.ipynb` notebook installs its own dependencies in-line and is intended to be run on [Google Colab](https://colab.research.google.com/).
 
 ### Hyperparameter search
 To perform hyperparameter search for our Inception Time model we first made a file describing all parameter combinations using `make_gridsearch_file.ipynb`, resulting in `gridsearch_params.csv`. Furthermore, we use this .csv file in `Gridsearch.ipynb`.

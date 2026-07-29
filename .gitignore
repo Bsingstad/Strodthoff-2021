@@ -10,5 +10,6 @@ __pycache__
 **/*.pyc
 **/*.fls
 **/*.fdb_latexmk
+*venv/
 
 .ipynb_checkpoints

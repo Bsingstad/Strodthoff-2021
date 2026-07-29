@@ -1,8 +1,7 @@
 from models.base_model import ClassificationModel
 import tensorflow as tf
 import numpy as np
-import tensorflow_addons as tfa
-        
+
 class inception_time_model(ClassificationModel):
     def __init__(self, name, n_classes,  sampling_frequency, outputfolder, input_shape, epoch=30, batch_size=32, lr_init = 0.001, lr_red="yes", model_depth=6, loss="bce", kernel_size=40, bottleneck_size=32, nb_filters=32, clf="binary", verbose=1):
         super(inception_time_model, self).__init__()
@@ -17,7 +16,7 @@ class inception_time_model(ClassificationModel):
         if loss == "bce":
             self.loss = tf.keras.losses.BinaryCrossentropy()
         elif loss == "wbce":
-            self.loss = tfa.losses.SigmoidFocalCrossEntropy() #focal instead of weighted bce
+            self.loss = tf.keras.losses.BinaryFocalCrossentropy(apply_class_balancing=True, alpha=0.25, gamma=2.0) #focal instead of weighted bce
         self.verbose = verbose
         self.model = build_model((self.sampling_frequency*10,12),self.n_classes,lr_init = lr_init, depth=model_depth, kernel_size=kernel_size, bottleneck_size=bottleneck_size, nb_filters=nb_filters,clf=clf, loss = self.loss)
         
