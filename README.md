@@ -21,6 +21,8 @@ The dataset (PTB-XL) will be downloaded from the [original data repository](http
 
 Reproducing the ICBEB/CPSC2018 experiment additionally requires the ICBEB 2018 training set. As of this writing, the upstream host linked from the [official challenge page](http://2018.icbeb.org/Challenge.html) is unreachable (the hosting bucket has been deleted), which is an upstream data-availability issue outside of our control. `get_datasets.sh` will still fetch and prepare the PTB-XL data and simply warns and skips the ICBEB step if that data is unavailable.
 
+The China Physiological Signal Challenge 2018 data can instead be obtained from [Kaggle](https://www.kaggle.com/datasets/physionet/china-physiological-signal-challenge-in-2018).
+
 ### Dependencies
 Dependencies for local/offline use are listed in `requirements.txt`. The `PTB_XL_experiments.ipynb` notebook installs its own dependencies in-line and is intended to be run on [Google Colab](https://colab.research.google.com/).
 
